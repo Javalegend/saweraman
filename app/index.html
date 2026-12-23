@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SawerAman — escrow tips for Indonesian creators, on Stellar</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#0b1020;color:#e8ecf8}
+.card{background:#151c33;border:1px solid #26325c;border-radius:14px;padding:20px;margin:16px 0}
+code{color:#8fd3ff;word-break:break-all}h1{font-size:34px}.tag{color:#ffd166;font-weight:700}
+a{color:#8fd3ff}li{margin:8px 0}</style></head><body>
+<h1>🪙 SawerAman</h1>
+<p class="tag">Tip a creator. Money releases only when the work is delivered.</p>
+<p>Indonesian fans "sawer" (tip) livestreamers and request videos, songs and shout-outs —
+but payment goes first and delivery is a promise. SawerAman locks the tip in a Soroban
+escrow contract on Stellar. The creator claims by revealing the delivery code whose
+SHA-256 hash was committed when the tip was created, or a verifying agent attests that
+the requested post is live. If nothing is delivered by the deadline, the fan refunds.
+No custodian ever holds the money.</p>
+<div class="card"><h2>Live on Stellar testnet</h2>
+<p>Escrow contract<br><code>CAV5725DUUUNFSKH6UTCYVEFKMQ6KGO26LQVTC2HXDNJNFAQBIQKAMS3</code></p>
+<p>Tips created on-chain: <b id="count">…</b></p>
+<ul>
+<li>Claim by delivery proof (25 XLM): <a href="https://stellar.expert/explorer/testnet/tx/ae314cc75201499aaaa4adfb706ae3c2bccf421477db187aebd297617cb8768e">ae314c…8768e</a></li>
+<li>Agent-attested release (10 XLM): <a href="https://stellar.expert/explorer/testnet/tx/e2423e4adb14ffa8731c39a94b90de16dca64f64bfc553bb6816c51770d29802">e2423e…29802</a></li>
+<li>Refund after deadline (1 XLM): <a href="https://stellar.expert/explorer/testnet/tx/e57f37d680c770002f0ca0a8cafa7eaf329842e1b1007218049eb48f417abfea">e57f37…abfea</a></li>
+</ul></div>
+<div class="card"><h2>How it works</h2><ol>
+<li>Fan creates a tip: amount + hash of a delivery code + deadline. XLM locks in the contract.</li>
+<li>Creator delivers, then claims with the code — or the agent verifies the post and releases.</li>
+<li>No delivery by the deadline → fan refunds in one transaction.</li></ol></div>
+<script type="module">
+import * as S from "https://esm.sh/@stellar/stellar-sdk@13";
+const rpc = new S.rpc.Server("https://soroban-testnet.stellar.org");
+const src = new S.Account("GBMTMMURRYJXSILAASLNFVFGWZWCWU5RX5DVORL7HOMWVL726CMR6BXV", "0");
+const tx = new S.TransactionBuilder(src, {fee:"100", networkPassphrase:S.Networks.TESTNET})
+  .addOperation(new S.Contract("CAV5725DUUUNFSKH6UTCYVEFKMQ6KGO26LQVTC2HXDNJNFAQBIQKAMS3").call("count"))
+  .setTimeout(30).build();
+const sim = await rpc.simulateTransaction(tx);
+document.getElementById("count").textContent = S.scValToNative(sim.result.retval).toString();
+</script></body></html>
